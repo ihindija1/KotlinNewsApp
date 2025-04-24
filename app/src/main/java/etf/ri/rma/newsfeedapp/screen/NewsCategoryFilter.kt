@@ -24,7 +24,8 @@ fun NewsCategoryFilter(
     selectedCategory: String,
     onCategorySelected: (String) -> Unit,
     sortOrder: SortOrder?,
-    onSortOrderChanged: (SortOrder?) -> Unit
+    onSortOrderChanged: (SortOrder?) -> Unit,
+    onMoreFiltersClicked: () -> Unit
 ) {
     val categories = listOf(
         "Sve" to "filter_chip_all",
@@ -60,7 +61,21 @@ fun NewsCategoryFilter(
                     )
                 )
             }
+            item {
+                FilterChip(
+                    selected = false,
+                    onClick = { onMoreFiltersClicked() },
+                    label = { Text("Više filtera...") },
+                    modifier = Modifier.testTag("filter_chip_more"),
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = MaterialTheme.colorScheme.primary,
+                        containerColor = MaterialTheme.colorScheme.surface
+                    )
+                )
+            }
         }
+
+    }
 
 
         Row(
@@ -100,4 +115,4 @@ fun NewsCategoryFilter(
             )
         }
     }
-}
+

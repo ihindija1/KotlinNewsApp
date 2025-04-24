@@ -12,9 +12,13 @@ import etf.ri.rma.newsfeedapp.data.NewsData
 
 import androidx.compose.ui.graphics.Color
 import etf.ri.rma.newsfeedapp.model.SortOrder
+import androidx.navigation.NavHostController
 
 @Composable
-fun NewsFeedScreen() {
+fun NewsFeedScreen(navController: NavHostController,
+                   selectedCategory: String,
+                   selectedDateRange: String
+){
     val allNews = remember { NewsData.getAllNews() }
     var selectedCategory by rememberSaveable { mutableStateOf("Sve") }
     var sortOrder by rememberSaveable { mutableStateOf<SortOrder?>(null) }
@@ -44,7 +48,10 @@ fun NewsFeedScreen() {
             selectedCategory = selectedCategory,
             onCategorySelected = { selectedCategory = it },
             sortOrder = sortOrder,
-            onSortOrderChanged = { sortOrder = it }
+            onSortOrderChanged = { sortOrder = it },
+            onMoreFiltersClicked = {
+                navController.navigate("/filters")
+            }
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -52,7 +59,7 @@ fun NewsFeedScreen() {
         if (sortedNews.isEmpty()) {
             MessageCard("Nema pronađenih vijesti u kategoriji $selectedCategory")
         } else {
-            NewsList(newsItems = sortedNews)
+            NewsList(newsItems = sortedNews,navController=navController)
         }
     }
 }

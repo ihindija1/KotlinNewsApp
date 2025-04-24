@@ -10,9 +10,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import etf.ri.rma.newsfeedapp.model.NewsItem
 import androidx.compose.foundation.lazy.items
+import androidx.navigation.NavHostController
 
 @Composable
-fun NewsList(newsItems: List<NewsItem>) {
+fun NewsList(newsItems: List<NewsItem>,navController:NavHostController) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -22,9 +23,10 @@ fun NewsList(newsItems: List<NewsItem>) {
     ) {
         items(newsItems, key = { it.id }) { news ->
             if (news.isFeatured) {
-                FeaturedNewsCard(newsItem = news)
+                FeaturedNewsCard(newsItem = news,onClick={ navController.navigate("/details/${news.id}")})
             } else {
-                StandardNewsCard(newsItem = news)
+                StandardNewsCard(newsItem = news,onClick = {
+                    navController.navigate("/details/${news.id}")})
             }
         }
     }

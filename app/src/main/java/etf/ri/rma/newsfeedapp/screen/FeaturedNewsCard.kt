@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import etf.ri.rma.newsfeedapp.model.NewsItem
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
@@ -21,8 +22,9 @@ import androidx.compose.ui.text.font.FontWeight
 import etf.ri.rma.newsfeedapp.R
 
 @Composable
-fun FeaturedNewsCard(newsItem: NewsItem) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+fun FeaturedNewsCard(newsItem: NewsItem,onClick:()->Unit) {
+    Card(modifier = Modifier.fillMaxWidth()
+        .clickable(onClick=onClick)) {
         Column(modifier = Modifier.padding(8.dp)) {
             Image(
                 painter = painterResource(id = R.drawable.rma),
