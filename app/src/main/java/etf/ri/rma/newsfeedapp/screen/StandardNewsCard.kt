@@ -25,7 +25,7 @@ import etf.ri.rma.newsfeedapp.R
 
 
 @Composable
-fun StandardNewsCard(newsItem: NewsItem,onClick:()->Unit) {
+fun StandardNewsCard(newsItem: NewsItem,onClick:()->Unit={}) {
     Card(modifier = Modifier.
     fillMaxWidth()
     .clickable(onClick=onClick)

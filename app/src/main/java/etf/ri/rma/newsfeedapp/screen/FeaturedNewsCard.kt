@@ -23,19 +23,21 @@ import etf.ri.rma.newsfeedapp.R
 
 @Composable
 fun FeaturedNewsCard(newsItem: NewsItem,onClick:()->Unit) {
-    Card(modifier = Modifier.fillMaxWidth()
-        .clickable(onClick=onClick)) {
+    Card(
+        modifier = Modifier.fillMaxWidth()
+            .clickable(onClick = onClick)
+    ) {
         Column(modifier = Modifier.padding(8.dp)) {
             Image(
                 painter = painterResource(id = R.drawable.rma),
-                contentDescription ="image",
+                contentDescription = "image",
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(160.dp),
                 contentScale = ContentScale.Crop
             )
 
-            Text(newsItem.title, fontWeight = FontWeight.Bold, maxLines=2)
+            Text(newsItem.title, fontWeight = FontWeight.Bold, maxLines = 2)
             Text(newsItem.snippet, maxLines = 3)
             Text("${newsItem.source} • ${newsItem.publishedDate}")
         }
