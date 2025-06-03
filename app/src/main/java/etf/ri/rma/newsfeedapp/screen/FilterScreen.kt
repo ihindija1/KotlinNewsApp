@@ -43,10 +43,25 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
 
+
+// --- Dodaj ovu mapu i funkciju na vrh file-a ---
+val categoryDisplayToApi = mapOf(
+    "Politika" to "politics",
+    "Sport" to "sports",
+    "Nauka/tehnologija" to "tech",
+    "Svijet" to "general",
+    "All" to "general"
+)
+
+fun mapToApiCategory(displayCategory: String): String {
+    return categoryDisplayToApi[displayCategory] ?: "general"
+}
+// ------------------------------------------------
+
 @Composable
 fun FilterScreen(navController: NavHostController) {
     val viewModel: NewsFeedViewModel = viewModel(
-       viewModelStoreOwner = LocalActivity.current as ViewModelStoreOwner
+        viewModelStoreOwner = LocalActivity.current as ViewModelStoreOwner
     )
     var localCategory by remember { mutableStateOf(viewModel.selectedCategory) }
     var localStartDate by remember { mutableStateOf(viewModel.selectedDateRange?.start) }
@@ -64,7 +79,6 @@ fun FilterScreen(navController: NavHostController) {
         )
 
         Spacer(modifier = Modifier.height(16.dp))
-
 
         DateRangePickerSection(
             startDate = localStartDate,
@@ -96,7 +110,6 @@ fun FilterScreen(navController: NavHostController) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-
         UnwantedWordsFilter(
             words = localUnwantedWords,
             onAddWord = { word ->
@@ -107,7 +120,6 @@ fun FilterScreen(navController: NavHostController) {
         )
 
         Spacer(modifier = Modifier.height(24.dp))
-
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -128,7 +140,6 @@ fun FilterScreen(navController: NavHostController) {
             }
             Button(
                 onClick = {
-
                     viewModel.updateFilters(
                         category = "All",
                         dateRange = null,
@@ -148,8 +159,9 @@ fun FilterScreen(navController: NavHostController) {
 
             Button(
                 onClick = {
+                    // --- OVDJE koristi mapiranje ---
                     viewModel.updateFilters(
-                        category = localCategory,
+                        category = mapToApiCategory(localCategory),
                         dateRange = if (localStartDate != null && localEndDate != null) {
                             DateRange(
                                 minOf(localStartDate!!, localEndDate!!),
@@ -169,6 +181,7 @@ fun FilterScreen(navController: NavHostController) {
         }
     }
 }
+
 @Composable
 private fun CategoryFilters(
     selectedCategory: String,

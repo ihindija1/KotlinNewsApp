@@ -1,7 +1,9 @@
 package etf.ri.rma.newsfeedapp.model
 
+import java.util.UUID
+
 data class NewsItem(
-    val id: String,
+    val uuid: String=UUID.randomUUID().toString(),
     val title: String,
     val snippet: String,
     val imageUrl: String?,
@@ -9,11 +11,9 @@ data class NewsItem(
     val isFeatured: Boolean,
     val source: String,
     val publishedDate: String,
+    val imageTags: ArrayList<String> = arrayListOf()
 
 
 )
 
-enum class SortOrder {
-    ASCENDING,
-    DESCENDING
-}
+

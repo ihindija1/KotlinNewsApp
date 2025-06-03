@@ -21,7 +21,7 @@ fun NewsList(
                 MessageCard("Nema pronađenih vijesti u odabranoj kategoriji.")
             }
         } else {
-            items(news, key = { it.id }) { item ->
+            items(news, key = { it.uuid }) { item ->
                 if (item.isFeatured) {
                     FeaturedNewsCard(
                         newsItem = item,

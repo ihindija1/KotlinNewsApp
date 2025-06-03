@@ -2,91 +2,100 @@ package etf.ri.rma.newsfeedapp.screen
 
 
 
-import androidx.compose.ui.platform.testTag
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import etf.ri.rma.newsfeedapp.data.NewsData
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-
+import etf.ri.rma.newsfeedapp.viewmodel.NewsFeedViewModel
 
 @Composable
 fun NewsDetailsScreen(
     navController: NavHostController,
     newsId: String
 ) {
+    val viewModel: NewsFeedViewModel = viewModel(
+        viewModelStoreOwner = LocalContext.current as ViewModelStoreOwner
+    )
+    val news = viewModel.allNews.collectAsState().value.firstOrNull { it.uuid == newsId }
+    val similarNews by viewModel.similarNews.collectAsState()
+    val imageTags by viewModel.imageTags.collectAsState()
 
-
-
-
-    val newsItem = remember { NewsData.getAllNews().first { it.id == newsId } }
-    val relatedNews = remember {
-        NewsData.getAllNews()
-            .filter { it.category == newsItem.category && it.id != newsId }
-            .sortedBy {
-                try {
-                    LocalDate.parse(it.publishedDate, DateTimeFormatter.ofPattern("dd-MM-yyyy"))
-                } catch (e: Exception) {
-                    LocalDate.MIN
-                }
-            }
-            .take(2)
+    // Pozovi slične vijesti i tagove na početku ekrana
+    LaunchedEffect(newsId) {
+        viewModel.fetchSimilarStories(newsId)
+        news?.imageUrl?.let { viewModel.fetchImageTags(it) }
     }
 
-
+    if (news == null) {
+        Text("Vijest nije pronađena :(")
+        return
+    }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text(
-            text = newsItem.title,
+            text = news.title,
             modifier = Modifier.testTag("details_title"),
             style = MaterialTheme.typography.headlineSmall
         )
-
         Text(
-            text = newsItem.snippet,
+            text = news.snippet,
             modifier = Modifier.testTag("details_snippet"),
             style = MaterialTheme.typography.bodyLarge
         )
-
         Text(
-            text = newsItem.category,
+            text = news.category,
             modifier = Modifier.testTag("details_category")
         )
-
         Text(
-            text = newsItem.source,
+            text = news.source,
             modifier = Modifier.testTag("details_source")
         )
-
         Text(
-            text = newsItem.publishedDate,
+            text = news.publishedDate,
             modifier = Modifier.testTag("details_date")
         )
-        // Related news
+        // Tagovi slike
+        Text("Tagovi slike:", modifier = Modifier.padding(vertical = 8.dp))
+        if (news.imageUrl != null && imageTags.containsKey(news.imageUrl)) {
+            imageTags[news.imageUrl]?.forEach { tag ->
+                Text("#$tag", modifier = Modifier.padding(4.dp))
+            }
+        } else {
+            Text("Nema tagova.")
+        }
+        // Slične vijesti
         Text("Povezane vijesti iz iste kategorije:", modifier = Modifier.padding(vertical = 8.dp))
-        relatedNews.forEachIndexed { index, related ->
+        similarNews.forEachIndexed { index, related ->
             Text(
                 related.title,
                 modifier = Modifier
                     .padding(vertical = 4.dp)
                     .clickable {
-                        navController.navigate("details/${related.id}")
+                        navController.navigate("details/${related.uuid}")
                     }
                     .testTag("related_news_title_${index + 1}")
             )
         }
-
-
         Button(
-            onClick = { navController.popBackStack() },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).testTag("details_close_button")
+            onClick = { navController.popBackStack("home", inclusive = false) },
+            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).testTag("close_details_button")
         ) {
             Text("Zatvori detalje")
         }
+
+        BackHandler {
+            navController.popBackStack("home", inclusive = false)
+        }
+
     }
 }
