@@ -41,61 +41,74 @@ fun NewsDetailsScreen(
         return
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text(
-            text = news.title,
-            modifier = Modifier.testTag("details_title"),
-            style = MaterialTheme.typography.headlineSmall
-        )
-        Text(
-            text = news.snippet,
-            modifier = Modifier.testTag("details_snippet"),
-            style = MaterialTheme.typography.bodyLarge
-        )
-        Text(
-            text = news.category,
-            modifier = Modifier.testTag("details_category")
-        )
-        Text(
-            text = news.source,
-            modifier = Modifier.testTag("details_source")
-        )
-        Text(
-            text = news.publishedDate,
-            modifier = Modifier.testTag("details_date")
-        )
-        // Tagovi slike
-        Text("Tagovi slike:", modifier = Modifier.padding(vertical = 8.dp))
-        if (news.imageUrl != null && imageTags.containsKey(news.imageUrl)) {
-            imageTags[news.imageUrl]?.forEach { tag ->
-                Text("#$tag", modifier = Modifier.padding(4.dp))
-            }
-        } else {
-            Text("Nema tagova.")
-        }
-        // Slične vijesti
-        Text("Povezane vijesti iz iste kategorije:", modifier = Modifier.padding(vertical = 8.dp))
-        similarNews.forEachIndexed { index, related ->
+        Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
             Text(
-                related.title,
-                modifier = Modifier
-                    .padding(vertical = 4.dp)
-                    .clickable {
-                        navController.navigate("details/${related.uuid}")
-                    }
-                    .testTag("related_news_title_${index + 1}")
+                text = news.title,
+                modifier = Modifier.testTag("details_title"),
+                style = MaterialTheme.typography.headlineSmall
             )
-        }
-        Button(
-            onClick = { navController.popBackStack("home", inclusive = false) },
-            modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp).testTag("close_details_button")
-        ) {
-            Text("Zatvori detalje")
-        }
+            Text(
+                text = news.snippet,
+                modifier = Modifier.testTag("details_snippet"),
+                style = MaterialTheme.typography.bodyLarge
+            )
+            Text(
+                text = news.category,
+                modifier = Modifier.testTag("details_category")
+            )
+            Text(
+                text = news.source,
+                modifier = Modifier.testTag("details_source")
+            )
+            Text(
+                text = news.publishedDate,
+                modifier = Modifier.testTag("details_date")
+            )
+            // Tagovi slike
+            Text("Tagovi slike:", modifier = Modifier.padding(vertical = 8.dp))
+            if (news.imageUrl != null && imageTags.containsKey(news.imageUrl)) {
+                val tags = imageTags[news.imageUrl].orEmpty().take(3)
+                val rows = tags.chunked(5)
 
-        BackHandler {
-            navController.popBackStack("home", inclusive = false)
-        }
+                Column {
+                    rows.forEach { row ->
+                        Row {
+                            row.forEach { tag ->
+                                Text("$tag", modifier = Modifier.padding(4.dp))
+                            }
+                        }
+                    }
+                }
+            } else {
+                Text("Nema tagova.")
+            }
+            // Slične vijesti
+            Text(
+                "Povezane vijesti iz iste kategorije:",
+                modifier = Modifier.padding(vertical = 8.dp)
+            )
+            similarNews.forEachIndexed { index, related ->
+                Text(
+                    related.title,
+                    modifier = Modifier
+                        .padding(vertical = 4.dp)
+                        .clickable {
+                            navController.navigate("details/${related.uuid}")
+                        }
+                        .testTag("related_news_title_${index + 1}")
+                )
+            }
+            Button(
+                onClick = { navController.popBackStack("home", inclusive = false) },
+                modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp)
+                    .testTag("close_details_button")
+            ) {
+                Text("Zatvori detalje")
+            }
 
+            BackHandler {
+                navController.popBackStack("home", inclusive = false)
+            }
+
+        }
     }
-}

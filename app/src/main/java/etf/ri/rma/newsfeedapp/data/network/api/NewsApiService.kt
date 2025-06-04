@@ -14,14 +14,14 @@ interface NewsApiService {
         @Query("country") countryCode: String = "us",
         @Query("page") pageNumber: Int = 1,
         @Query("api_token") apiToken: String = etf.ri.rma.newsfeedapp.util.Constants.API_KEY
-    ): Response<NewsResponse>
+    ): NewsResponse
 
     @GET("/v1/news/all")
     suspend fun getAllStories(
         @Query("q") searchQuery: String,
         @Query("page") pageNumber: Int = 1,
         @Query("api_token") apiToken: String = etf.ri.rma.newsfeedapp.util.Constants.API_KEY
-    ): Response<NewsResponse>
+    ): NewsResponse
 
     @GET("/v1/news/similar")
     suspend fun getSimilarStories(

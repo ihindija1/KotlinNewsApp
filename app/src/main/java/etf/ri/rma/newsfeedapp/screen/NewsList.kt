@@ -21,7 +21,7 @@ fun NewsList(
                 MessageCard("Nema pronađenih vijesti u odabranoj kategoriji.")
             }
         } else {
-            items(news, key = { it.uuid }) { item ->
+            items(news.sortedByDescending { it.isFeatured }, key = { it.uuid }) { item ->
                 if (item.isFeatured) {
                     FeaturedNewsCard(
                         newsItem = item,
@@ -35,6 +35,7 @@ fun NewsList(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                 }
+
             }
         }
     }

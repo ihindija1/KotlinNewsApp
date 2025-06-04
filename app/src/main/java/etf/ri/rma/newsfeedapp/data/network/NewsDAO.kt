@@ -37,19 +37,23 @@ class NewsDAO(
                 }
             }
             val response = apiService.getTopStoriesByCategory(category = categories)
-            if (response.isSuccessful) {
-                val articles = response.body()?.articles.orEmpty()
-                val newItems = articles.map { it.toNewsItem() }
+            if (response.articles.isNotEmpty()) {
+                val newItems = response.articles.map { it.toNewsItem() }
                     .distinctBy { it.uuid }
                     .take(3)
                 newItems.forEach { fetchedNews[it.uuid] = it }
+
+                fetchedNews.values.forEach { it.isFeatured = false }
+                newItems.forEach { fetchedNews[it.uuid]?.isFeatured = true }
                 categoryCache[categories] = currentTime to newItems
                 return@withContext newItems
             } else {
-                // fallback: max 3 iz memorije
+                // fallback: max 3 from memory
                 return@withContext fetchedNews.values.filter { it.category == categories }.take(3)
             }
         }
+
+
     }
 
     /**

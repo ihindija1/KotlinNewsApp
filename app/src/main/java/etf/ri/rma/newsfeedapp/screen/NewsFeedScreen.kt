@@ -89,6 +89,8 @@ fun NewsFeedScreen(navController: NavHostController) {
         }
 
         NewsList(
+            //news = news,
+
             news = applyFilters(news, viewModel),
             onNewsClick = { newsItem ->
                 navController.navigate("details/${newsItem.uuid}")
@@ -98,14 +100,24 @@ fun NewsFeedScreen(navController: NavHostController) {
 }
 private fun applyFilters(news: List<NewsItem>, viewModel: NewsFeedViewModel): List<NewsItem> {
     val apiCategory = mapToApiCategory(viewModel.selectedCategory)
+    val dateRange = viewModel.selectedDateRange
+    val unwantedWords = viewModel.unwantedWords
+
     return news.filter { item ->
-        (viewModel.selectedCategory == "All" || item.category == apiCategory) &&
-                (viewModel.selectedDateRange?.let { range ->
-                    val formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy")
-                    val itemDate = LocalDate.parse(item.publishedDate, formatter)
-                    !itemDate.isBefore(range.start) && !itemDate.isAfter(range.end)
+        // Kategorija
+        (apiCategory == "general" || item.category == apiCategory) &&
+                // Datum
+                (dateRange?.let { range ->
+                    try {
+                        val formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy")
+                        val itemDate = LocalDate.parse(item.publishedDate, formatter)
+                        !itemDate.isBefore(range.start) && !itemDate.isAfter(range.end)
+                    } catch (e: Exception) {
+                        true // Ako parsiranje ne uspije, ne filtriraj po datumu
+                    }
                 } ?: true) &&
-                viewModel.unwantedWords.none { word ->
+                // Neželjene riječi
+                unwantedWords.none { word ->
                     item.title.contains(word, ignoreCase = true) ||
                             item.snippet.contains(word, ignoreCase = true)
                 }
