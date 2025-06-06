@@ -19,25 +19,46 @@ import androidx.compose.foundation.layout.size
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import etf.ri.rma.newsfeedapp.R
 
 
 @Composable
-fun StandardNewsCard(newsItem: NewsItem,onClick:()->Unit={}) {
-    Card(modifier = Modifier.
-    fillMaxWidth()
-    .clickable(onClick=onClick)
+fun StandardNewsCard(newsItem: NewsItem, onClick: () -> Unit = {}) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 4.dp)
     ) {
         Row(modifier = Modifier.padding(8.dp)) {
-            Image(
-                painter = painterResource(id = R.drawable.rma),
-                contentDescription = "image",
-                modifier = Modifier
-                    .size(64.dp),
-                contentScale = ContentScale.Crop
-            )
+
+            // Prikaz slike preko Coil-a ako postoji URL
+            if (!newsItem.imageUrl.isNullOrBlank()) {
+                AsyncImage(
+                    model = newsItem.imageUrl,
+                    contentDescription = "News image",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(80.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                )
+            } else {
+
+                Image(
+                    painter = painterResource(id = R.drawable.rma),
+                    contentDescription = "Default news image",
+                    modifier = Modifier
+                        .size(80.dp)
+                        .clip(RoundedCornerShape(8.dp)),
+                    contentScale = ContentScale.Crop
+                )
+            }
+
 
             Spacer(modifier = Modifier.width(8.dp))
 

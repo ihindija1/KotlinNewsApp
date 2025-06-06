@@ -98,6 +98,7 @@ fun NewsFeedScreen(navController: NavHostController) {
         )
     }
 }
+/*
 private fun applyFilters(news: List<NewsItem>, viewModel: NewsFeedViewModel): List<NewsItem> {
     val apiCategory = mapToApiCategory(viewModel.selectedCategory)
     val dateRange = viewModel.selectedDateRange
@@ -118,6 +119,30 @@ private fun applyFilters(news: List<NewsItem>, viewModel: NewsFeedViewModel): Li
                 } ?: true) &&
                 // Neželjene riječi
                 unwantedWords.none { word ->
+                    item.title.contains(word, ignoreCase = true) ||
+                            item.snippet.contains(word, ignoreCase = true)
+                }
+    }
+}
+
+
+*/
+private fun applyFilters(news: List<NewsItem>, viewModel: NewsFeedViewModel): List<NewsItem> {
+    val apiCategory = mapToApiCategory(viewModel.selectedCategory)
+
+    return news.filter { item ->
+        // 1) Kategorija: “general” znači bez filtera, inače usporedi lowercase
+        (apiCategory== "general"
+                || item.category.equals(apiCategory, ignoreCase = true)) &&
+
+                // 2) DateRange: ako nije null, usporedimo
+                (viewModel.selectedDateRange?.let { range ->
+                    val itemDate = LocalDate.parse(item.publishedDate)
+                    !itemDate.isBefore(range.start) && !itemDate.isAfter(range.end)
+                } ?: true) &&
+
+                // 3) Neželjene riječi: nijedna od njih ne smije biti u naslovu ili snippet-u
+                viewModel.unwantedWords.none { word ->
                     item.title.contains(word, ignoreCase = true) ||
                             item.snippet.contains(word, ignoreCase = true)
                 }
