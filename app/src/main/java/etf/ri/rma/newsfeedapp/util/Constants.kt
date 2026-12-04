@@ -1,11 +1,12 @@
 package etf.ri.rma.newsfeedapp.util
 
-class Constants {
-    companion object{
-        const val API_KEY="l6gAlfHvY4uPFKMcoy052x0Si9zGuUiZEFvi12fP"
-        const val BASE_URL="https://api.thenewsapi.com"
+import etf.ri.rma.newsfeedapp.BuildConfig
 
-        const val IMAGGA_API_KEY = "acc_fb408dc970729dc"
-        const val IMAGGA_API_SECRET = "141b42c65b5b539c1df69f9e3c321d7c"
+class Constants {
+    companion object {
+        const val BASE_URL = "https://api.thenewsapi.com"
+        val API_KEY = BuildConfig.NEWS_API_KEY
+        val IMAGGA_API_KEY = BuildConfig.IMAGGA_API_KEY
+        val IMAGGA_API_SECRET = BuildConfig.IMAGGA_API_SECRET
     }
 }

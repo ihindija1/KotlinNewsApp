@@ -38,6 +38,12 @@ app/src/main/java/etf/ri/rma/newsfeedapp/
 
 ## Getting started
 
+### Portfolio demo APK
+
+Build the portfolio version with `./gradlew assemblePortfolioDemo` (Windows: `gradlew.bat assemblePortfolioDemo`). The APK is generated in `app/build/outputs/apk/portfolioDemo/`.
+
+This version uses bundled sample articles for browsing, filtering, and related stories. Live news and image tagging are disabled in this build, and the APK contains no API credentials.
+
 ### Prerequisites
 
 - Android Studio
@@ -49,7 +55,7 @@ app/src/main/java/etf/ri/rma/newsfeedapp/
 ### Run the application
 
 1. Clone the repository and open it in Android Studio.
-2. Add valid API credentials for TheNewsAPI and Imagga to your local configuration.
+2. For private development with live services, set the environment variables `NEWS_API_KEY`, `IMAGGA_API_KEY`, and `IMAGGA_API_SECRET` before building. Keep builds made with these credentials private because values compiled into an APK can be extracted.
 3. Sync Gradle and run the `app` configuration on an emulator or physical device.
 
 You can also build from the command line:

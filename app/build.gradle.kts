@@ -19,9 +19,24 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("boolean", "PORTFOLIO_DEMO", "false")
+        for (key in listOf("NEWS_API_KEY", "IMAGGA_API_KEY", "IMAGGA_API_SECRET")) {
+            val value = providers.environmentVariable(key).orElse("").get()
+            val escaped = value.replace("\\", "\\\\").replace("\"", "\\\"")
+            buildConfigField("String", key, "\"$escaped\"")
+        }
     }
 
     buildTypes {
+        create("portfolioDemo") {
+            initWith(getByName("debug"))
+            matchingFallbacks += "debug"
+            applicationIdSuffix = ".demo"
+            buildConfigField("boolean", "PORTFOLIO_DEMO", "true")
+            for (key in listOf("NEWS_API_KEY", "IMAGGA_API_KEY", "IMAGGA_API_SECRET")) {
+                buildConfigField("String", key, "\"\"")
+            }
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
@@ -39,6 +54,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

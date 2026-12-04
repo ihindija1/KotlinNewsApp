@@ -4,6 +4,7 @@ package etf.ri.rma.newsfeedapp.data.network
 
 
 import etf.ri.rma.newsfeedapp.data.NewsData
+import etf.ri.rma.newsfeedapp.BuildConfig
 import etf.ri.rma.newsfeedapp.data.RetrofitInstance
 import etf.ri.rma.newsfeedapp.data.network.api.NewsApiService
 import etf.ri.rma.newsfeedapp.data.network.exception.InvalidUUIDException
@@ -29,6 +30,9 @@ class NewsDAO(
      * bilo iz keša, bilo s weba.
      */
     suspend fun getTopStoriesByCategory(categories: String): List<NewsItem> {
+        if (BuildConfig.PORTFOLIO_DEMO) {
+            return getAllStories().filter { it.category.equals(categories, ignoreCase = true) }.take(3)
+        }
         return withContext(Dispatchers.IO) {
             val currentTime = System.currentTimeMillis()
             categoryCache[categories]?.let { (timestamp, cachedNews) ->
@@ -61,6 +65,11 @@ class NewsDAO(
      * Bacanje izuzetka ako uuid nije validan.
      */
     suspend fun getSimilarStories(uuid: String): List<NewsItem> {
+        if (BuildConfig.PORTFOLIO_DEMO) {
+            val stories = getAllStories()
+            val current = stories.firstOrNull { it.uuid == uuid } ?: return emptyList()
+            return stories.filter { it.uuid != uuid && it.category == current.category }.take(2)
+        }
         return withContext(Dispatchers.IO) {
             // Validacija UUID-a
             try {
