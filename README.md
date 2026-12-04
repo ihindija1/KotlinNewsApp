@@ -1,5 +1,9 @@
 # NewsFeedApp
 
+[Download the Android demo APK](https://github.com/ihindija1/KotlinNewsApp/releases/download/portfolio-demo-v1.0.0/KotlinNewsApp-Portfolio-Demo.apk)
+
+Requires Android 10 or later. The demo uses sample articles so you can try the feed, filters, and related stories without configuring API credentials.
+
 A native Android news application built with Kotlin and Jetpack Compose. The app retrieves current stories from a remote API, lets users filter the feed, stores selected articles locally, and enriches article images with automatically generated tags.
 
 ## Features
